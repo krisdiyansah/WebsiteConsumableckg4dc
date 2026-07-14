@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Consumable Cakung 4 DC - SPX Express</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav class="navbar hidden" id="mainNavbar">
+        <div class="navbar-brand">
+            <h2><span class="brand-orange">SPX</span> Express <span style="font-weight: 300; font-size: 15px; color:#ddd;">| Cakung 4 DC Consumable</span></h2>
+        </div>
+        <div class="navbar-user">
+            <span id="userDisplay" style="font-weight: 600;">Admin</span>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <div class="auth-wrapper" id="registerSection">
+            <div class="auth-header">
+                <h2>Registrasi Admin</h2>
+                <p style="color: var(--text-muted); font-size: 13px;">Gunakan FMS ID Karyawan Anda</p>
+            </div>
+            <form id="registerForm" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label for="regFmsId">FMS ID</label>
+                    <input type="text" id="regFmsId" class="form-control" placeholder="Ketik FMS ID (Contoh: Ops288503)" required list="employeeList">
+                    <datalist id="employeeList"></datalist>
+                </div>
+                <div class="form-group">
+                    <label for="regName">Nama Lengkap</label>
+                    <input type="text" id="regName" class="form-control" placeholder="Nama otomatis terisi jika terdaftar" required>
+                </div>
+                <div class="form-group">
+                    <label for="regRole">Role Kerja</label>
+                    <input type="text" id="regRole" class="form-control" placeholder="Jabatan otomatis terisi" required>
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Buat Password</label>
+                    <input type="password" id="regPassword" class="form-control" placeholder="Minimal 6 karakter" required>
+                </div>
+                <button type="submit" class="btn-block">Daftar Akun</button>
+            </form>
+            <div class="auth-footer">
+                Sudah punya akun? <a href="#" onclick="showLogin()">Login di sini</a>
+            </div>
+        </div>
+
+        <div class="auth-wrapper hidden" id="loginSection">
+            <div class="auth-header">
+                <h2>Login Sistem</h2>
+                <p style="color: var(--text-muted); font-size: 13px;">Inventory Gudang Cakung 4 DC</p>
+            </div>
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="loginFms">FMS ID</label>
+                    <input type="text" id="loginFms" class="form-control" placeholder="Masukkan FMS ID" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" class="form-control" placeholder="Masukkan password" required>
+                </div>
+                <button type="submit" class="btn-block">Masuk Dashboard</button>
+            </form>
+            <div class="auth-footer">
+                Belum terdaftar? <a href="#" onclick="showRegister()">Registrasi Admin Baru</a>
+            </div>
+        </div>
+
+        <div id="dashboardSection" class="hidden">
+            
+            <div class="summary-grid">
+                <div class="summary-card total-items">
+                    <div class="summary-title">Total Varian Consumable</div>
+                    <div class="summary-value" id="statTotalItems">0 Items</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-title">Total Barang Masuk (Akumulasi)</div>
+                    <div class="summary-value" id="statTotalIn">0 Pcs</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-title">Total Barang Keluar (Akumulasi)</div>
+                    <div class="summary-value" id="statTotalOut">0 Pcs</div>
+                </div>
+                <div class="summary-card actual-stock">
+                    <div class="summary-title">Total Aktual Stok Gudang</div>
+                    <div class="summary-value" id="statActualStock" style="color: var(--success-color);">0 Pcs</div>
+                </div>
+            </div>
+
+            <div class="main-grid">
+                
+                <div>
+                    <div class="card">
+                        <div class="card-title">Update Stok Gudang</div>
+                        <form id="transactionForm" onsubmit="handleTransactionSubmit(event)">
+                            <div class="form-group">
+                                <label for="txItem">Nama & Kode Barang</label>
+                                <select id="txItem" class="form-control" required>
+                                    <option value="">-- Pilih Consumable --</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="txStockIn">Tambah Barang Masuk (+)</label>
+                                <input type="number" id="txStockIn" class="form-control" min="0" value="0" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="txStockOut">Input Barang Keluar (-)</label>
+                                <input type="number" id="txStockOut" class="form-control" min="0" value="0" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="txNotes">Keterangan / Alokasi Area</label>
+                                <input type="text" id="txNotes" class="form-control" placeholder="Contoh: Untuk area Inbound / Sortir Hub" required>
+                           <div class="form-group" style="position: relative;">
+                            <label for="opsidInput">OPSID Pengambilan</label>
+                            <input 
+                                type="text" 
+                                id="opsidInput" 
+                                class="form-control" 
+                                placeholder="Ketik FMS ID atau Nama Karyawan..." 
+                                autocomplete="off"
+  >
+                            <!-- Tempat menampilkan daftar rekomendasi nama saat diketik -->
+                            <div id="autocomplete-list" class="autocomplete-items"></div>
+                            </div>
+                                </div>
+
+                            <button type="submit" class="btn-block">Simpan & Update Aktual Stok</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="card">
+                        <div class="card-title">
+                            <span>Database Aktual Stok Gudang</span>
+                            <input type="text" id="tableSearch" class="form-control" placeholder="Cari Kode atau Nama Barang..." onkeyup="filterTable()" style="width: 250px; font-weight: normal; padding: 6px 12px; height: 34px;">
+                        </div>
+                        
+                        <div class="table-responsive">
+                            <table id="inventoryTable">
+                                <thead>
+                                    <tr>
+                                        <th>Kode</th>
+                                        <th>Nama Consumable</th>
+                                        <th>Total Masuk</th>
+                                        <th>Total Keluar</th>
+                                        <th>Aktual Stok</th>
+                                        <th>Status</th>
+                                        <th>Keterangan Terakhir</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventoryTableBody">
+                                    </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 25px;">
+                <div class="card-title">
+                    <span>Audit Log & Tracking History Consumable (Realtime Timestamp)</span>
+                    <button onclick="clearLogs()" class="btn-clear-logs" style="background-color: var(--danger-color); color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 12px;">Hapus Riwayat Log</button>
+                </div>
+                <div class="table-responsive" style="max-height: 300px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Waktu & Tanggal (Timestamp)</th>
+                                <th>Kode Barang</th>
+                                <th>Nama Barang</th>
+                                <th>Tipe Aktivitas</th>
+                                <th>Jumlah (Qty)</th>
+                                <th>PIC Admin (FMS)</th>
+                                <th>Pengambil Consumable</th>
+                                <th>Keterangan / Keperluan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logTableBody">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
